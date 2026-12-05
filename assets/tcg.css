@@ -104,6 +104,33 @@ h1, h2, h3, h4, h5, h6 {
   margin-inline: auto;
 }
 
+/* ===== 首页常规内容与首屏设计边界对齐 =====
+   首屏 sections/tcg-brand-showcase.liquid 使用 min(1180px, 100% - 64px) 作为内容边界；
+   下方常规区块原本沿用 --tcg-container（min(110rem, ...)，1568px 视口下为 1520px），
+   于是首页下方内容比首屏每侧宽出约 170px，视觉上呈现“下方偏宽 / 与首屏错位”。
+   这里仅把首页内容型区块的容器收回首屏边界：导航栏、页脚与其他模板不受影响，
+   各区块自身背景、栅格列数与全幅底色均保持不变；移动端沿用首屏的 100% - 32px。 */
+body.template-index {
+  --tcg-home-content: min(1180px, calc(100% - 64px));
+}
+
+@media (max-width: 760px) {
+  body.template-index {
+    --tcg-home-content: calc(100% - 32px);
+  }
+}
+
+body.template-index ._wide_hndqm_5,
+body.template-index ._wide_qxt27_5,
+body.template-index ._wide_36e53_5,
+body.template-index ._wide_10apz_5,
+body.template-index ._wide_ido9z_5,
+body.template-index ._layout_3nsi1_5 {
+  width: var(--tcg-home-content);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
 /* 导航栏整体布局加固、防换行、滚动收缩自适应与单一图标昼夜切换按钮 */
 ._navbar_1hxzp_1 {
   position: fixed;
