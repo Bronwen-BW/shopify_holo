@@ -1,0 +1,1277 @@
+/* ==========================================================================
+   NIOZone · 首页展示分区公共样式  (assets/tcg-showcase.css)
+   适用分区：tcg-showcase-hero / -wall / -story / -detail / -duo / -region / -cta
+   设计约束：
+     1) 只消费主题已有设计令牌（--tcg-*），不定义、不覆盖全局颜色、不修改浅色主题；
+     2) 容器宽度与首页既有首屏对齐（min(1180px, 100% - 64px)），移动端 100% - 32px；
+     3) 全部选择器使用 tcg-sc 前缀，避免与既有 .tcg-* 内页样式冲突；
+     4) 同一分区可重复添加：无全局 id、无全局选择器，样式按实例变量驱动。
+   ========================================================================== */
+
+/* ---------- 1. 令牌与基础 ---------- */
+
+.tcg-sc {
+  --sc-radius: 20px;
+  --sc-radius-sm: 12px;
+  --sc-radius-xs: 8px;
+  --sc-gap: clamp(14px, 1.6vw, 24px);
+  --sc-block-space: clamp(44px, 6vw, 92px);
+  --sc-surface: var(--tcg-surface, #ffffff);
+  --sc-soft: var(--tcg-surface-soft, rgba(15, 23, 42, 0.05));
+  --sc-border: var(--tcg-border, rgba(15, 23, 42, 0.1));
+  --sc-border-strong: var(--tcg-border-strong, rgba(15, 23, 42, 0.18));
+  --sc-text: var(--tcg-text, #0f172a);
+  --sc-text-2: var(--tcg-text-secondary, #334155);
+  --sc-muted: var(--tcg-text-muted, #64748b);
+  --sc-accent: var(--tcg-accent, #059669);
+  --sc-accent-hover: var(--tcg-accent-hover, #10b981);
+  --sc-shadow: 0 24px 60px -34px rgba(15, 23, 42, 0.5);
+  --sc-shadow-soft: 0 10px 30px -22px rgba(15, 23, 42, 0.45);
+  position: relative;
+  display: block;
+  width: 100%;
+  padding-block: var(--sc-block-space);
+  color: var(--sc-text-2);
+  font-family: Rubik, ui-sans-serif, system-ui, -apple-system, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tcg-sc *,
+.tcg-sc *::before,
+.tcg-sc *::after {
+  box-sizing: border-box;
+}
+
+/* 七个分区的根类：保留为可稳定选中的 DOM 锚点（供编辑器/审计定位） */
+.tcg-sc-hero,
+.tcg-sc-wall,
+.tcg-sc-story,
+.tcg-sc-detail,
+.tcg-sc-duo,
+.tcg-sc-region,
+.tcg-sc-cta {
+  display: block;
+}
+
+.tcg-sc img,
+.tcg-sc svg {
+  max-width: 100%;
+}
+
+.tcg-sc__inner {
+  width: min(1180px, calc(100% - 64px));
+  margin-inline: auto;
+}
+
+/* ---------- 2. 通用标题区 ---------- */
+
+.tcg-sc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 28px;
+  margin-bottom: clamp(20px, 2.4vw, 34px);
+}
+
+.tcg-sc-head__main {
+  min-width: 0;
+  max-width: 64ch;
+}
+
+.tcg-sc-head--center {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.tcg-sc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--sc-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.tcg-sc-eyebrow::before {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.75;
+}
+
+.tcg-sc-title {
+  margin: 0;
+  color: var(--sc-text);
+  font-family: inherit;
+  font-size: clamp(24px, 3vw, 38px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+}
+
+.tcg-sc-desc {
+  margin: 10px 0 0;
+  color: var(--sc-muted);
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+
+.tcg-sc-desc > p {
+  margin: 0 0 0.6em;
+}
+
+.tcg-sc-desc > p:last-child {
+  margin-bottom: 0;
+}
+
+.tcg-sc-head__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--sc-border-strong);
+  color: var(--sc-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.tcg-sc-head__link:hover {
+  color: var(--sc-accent);
+  border-color: var(--sc-accent);
+}
+
+.tcg-sc-head__link svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- 3. 按钮 ---------- */
+
+.tcg-sc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sc-text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.tcg-sc-btn:hover {
+  transform: translateY(-1px);
+}
+
+.tcg-sc-btn:focus-visible {
+  outline: 2px solid var(--sc-accent);
+  outline-offset: 2px;
+}
+
+.tcg-sc-btn--primary {
+  background: var(--sc-accent);
+  color: #ffffff;
+}
+
+.tcg-sc-btn--primary:hover {
+  background: var(--sc-accent-hover);
+}
+
+.tcg-sc-btn--secondary {
+  background: var(--sc-surface);
+  border-color: var(--sc-border-strong);
+  color: var(--sc-text);
+}
+
+.tcg-sc-btn--secondary:hover {
+  border-color: var(--sc-accent);
+  color: var(--sc-accent);
+}
+
+.tcg-sc-btn--ghost {
+  background: transparent;
+  border-color: var(--sc-border-strong);
+  color: var(--sc-text);
+}
+
+.tcg-sc-btn--ghost:hover {
+  background: var(--sc-soft);
+}
+
+/* 深色图片/浮层上的按钮 */
+.tcg-sc-btn--on-dark {
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+}
+
+.tcg-sc-btn--on-dark:hover {
+  background: #ffffff;
+}
+
+.tcg-sc-btn--outline-dark {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.tcg-sc-btn--outline-dark:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.tcg-sc-btn.is-inert {
+  opacity: 0.62;
+  cursor: default;
+}
+
+.tcg-sc-btn.is-inert:hover {
+  transform: none;
+}
+
+/* ---------- 4. 媒体容器与比例 ---------- */
+
+.tcg-sc-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--sc-radius);
+  background: var(--sc-soft);
+}
+
+.tcg-sc-media > img,
+.tcg-sc-media > picture > img,
+.tcg-sc-media > .placeholder-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tcg-sc-media > picture {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.tcg-sc-media > .placeholder-svg {
+  padding: 14%;
+  fill: var(--sc-muted);
+  opacity: 0.35;
+}
+
+.tcg-sc-media--empty {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--sc-border-strong);
+  background: var(--sc-soft);
+}
+
+.tcg-sc-media--empty > .placeholder-svg {
+  position: relative;
+  inset: auto;
+  width: 46%;
+  max-width: 120px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+.tcg-sc-media__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.55);
+  color: #ffffff;
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.tcg-sc-ratio--4x5 { aspect-ratio: 4 / 5; }
+.tcg-sc-ratio--3x4 { aspect-ratio: 3 / 4; }
+.tcg-sc-ratio--1x1 { aspect-ratio: 1 / 1; }
+.tcg-sc-ratio--4x3 { aspect-ratio: 4 / 3; }
+.tcg-sc-ratio--3x2 { aspect-ratio: 3 / 2; }
+.tcg-sc-ratio--16x9 { aspect-ratio: 16 / 9; }
+.tcg-sc-ratio--21x9 { aspect-ratio: 21 / 9; }
+
+.tcg-sc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   5. 品牌首屏  tcg-showcase-hero
+   ========================================================================== */
+
+.tcg-sc-hero__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  align-items: center;
+  gap: clamp(24px, 3.6vw, 52px);
+}
+
+.tcg-sc-hero--media-left .tcg-sc-hero__copy {
+  order: 2;
+}
+
+.tcg-sc-hero--media-left .tcg-sc-hero__visual {
+  order: 1;
+}
+
+.tcg-sc-hero__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--sc-accent);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.tcg-sc-hero__kicker::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.8;
+}
+
+.tcg-sc-hero__title {
+  margin: 16px 0 0;
+  color: var(--sc-text);
+  font-family: inherit;
+  font-size: clamp(32px, 4.4vw, 60px);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  word-break: break-word;
+}
+
+.tcg-sc-hero__lead {
+  max-width: 46ch;
+  margin: 18px 0 0;
+  color: var(--sc-text-2);
+  font-size: clamp(14.5px, 1.15vw, 16.5px);
+  line-height: 1.85;
+}
+
+.tcg-sc-hero__lead > p {
+  margin: 0 0 0.7em;
+}
+
+.tcg-sc-hero__lead > p:last-child {
+  margin-bottom: 0;
+}
+
+.tcg-sc-hero__copy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.tcg-sc-hero__visual {
+  position: relative;
+  min-width: 0;
+}
+
+.tcg-sc-hero__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--sc-radius);
+  background: var(--sc-soft);
+  box-shadow: var(--sc-shadow);
+}
+
+.tcg-sc-hero__overlay {
+  position: absolute;
+  left: clamp(10px, 1.4vw, 18px);
+  right: clamp(10px, 1.4vw, 18px);
+  bottom: clamp(10px, 1.4vw, 18px);
+  padding: clamp(14px, 1.5vw, 20px) clamp(14px, 1.6vw, 22px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--sc-radius-sm);
+  background: rgba(14, 17, 21, 0.58);
+  color: #ffffff;
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+}
+
+.tcg-sc-hero__overlay--solid {
+  background: rgba(14, 17, 21, 0.86);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.tcg-sc-hero__overlay-text {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.7;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+
+.tcg-sc-hero__overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tcg-sc-hero__overlay-actions .tcg-sc-btn {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 900px) {
+  .tcg-sc-hero__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .tcg-sc-hero__visual {
+    order: 1;
+  }
+
+  .tcg-sc-hero__copy {
+    order: 2;
+  }
+
+  .tcg-sc-hero--media-left .tcg-sc-hero__copy,
+  .tcg-sc-hero--media-left .tcg-sc-hero__visual {
+    order: unset;
+  }
+
+  .tcg-sc-hero--media-left .tcg-sc-hero__visual {
+    order: 1;
+  }
+
+  .tcg-sc-hero--media-left .tcg-sc-hero__copy {
+    order: 2;
+  }
+
+  .tcg-sc-hero__title {
+    font-size: clamp(28px, 8.4vw, 40px);
+  }
+
+  .tcg-sc-hero__overlay {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 12px 14px;
+  }
+
+  .tcg-sc-hero__overlay-text {
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .tcg-sc-hero__overlay-actions {
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .tcg-sc-hero__overlay-actions .tcg-sc-btn {
+    flex: 1 1 auto;
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .tcg-sc-hero__copy-actions {
+    margin-top: 18px;
+  }
+
+  .tcg-sc-hero__copy-actions .tcg-sc-btn {
+    flex: 1 1 140px;
+  }
+}
+
+/* ==========================================================================
+   6. 作品墙轮播  tcg-showcase-wall
+   ========================================================================== */
+
+.tcg-sc-wall {
+  --sc-per: var(--sc-per-d, 3);
+}
+
+.tcg-sc-wall__viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.tcg-sc-wall__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.tcg-sc-wall__track {
+  display: flex;
+  gap: var(--sc-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tcg-sc-wall__slide {
+  flex: 0 0 calc((100% - (var(--sc-per) - 1) * var(--sc-gap)) / var(--sc-per));
+  min-width: 0;
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+.tcg-sc-wall__item {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--sc-radius);
+  background: var(--sc-soft);
+  text-decoration: none;
+  transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+a.tcg-sc-wall__item:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--sc-shadow-soft);
+}
+
+.tcg-sc-wall__item > .tcg-sc-media {
+  border-radius: inherit;
+}
+
+.tcg-sc-wall__caption {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(14, 17, 21, 0.62);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.tcg-sc-wall__item:hover .tcg-sc-wall__caption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tcg-sc-wall__nav {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.tcg-sc-wall__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--sc-border-strong);
+  border-radius: 999px;
+  background: var(--sc-surface);
+  color: var(--sc-text);
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.tcg-sc-wall__arrow:hover {
+  border-color: var(--sc-accent);
+  color: var(--sc-accent);
+}
+
+.tcg-sc-wall__arrow[aria-disabled="true"] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tcg-sc-wall__arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tcg-sc-wall__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: clamp(16px, 2vw, 26px);
+}
+
+.tcg-sc-wall__dots:empty {
+  display: none;
+}
+
+.tcg-sc-wall__dot {
+  width: 26px;
+  height: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sc-border-strong);
+  cursor: pointer;
+  transition: background-color 0.2s ease, width 0.2s ease;
+}
+
+.tcg-sc-wall__dot[aria-current="true"] {
+  width: 40px;
+  background: var(--sc-accent);
+}
+
+.tcg-sc-wall__dot:focus-visible {
+  outline: 2px solid var(--sc-accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 1100px) {
+  .tcg-sc-wall {
+    --sc-per: var(--sc-per-t, 2);
+  }
+}
+
+@media (max-width: 700px) {
+  .tcg-sc-wall {
+    --sc-per: var(--sc-per-m, 1);
+  }
+
+  .tcg-sc-wall__nav {
+    order: 3;
+  }
+}
+
+/* ==========================================================================
+   7. 三图品牌故事  tcg-showcase-story
+   ========================================================================== */
+
+.tcg-sc-story__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 32px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tcg-sc-story__item {
+  min-width: 0;
+  margin: 0;
+}
+
+.tcg-sc-story__item:nth-child(2) {
+  transform: translateY(clamp(0px, 1.6vw, 22px));
+}
+
+.tcg-sc-story__figure {
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--sc-radius);
+  background: var(--sc-soft);
+}
+
+.tcg-sc-story__figure > .tcg-sc-media {
+  border-radius: inherit;
+}
+
+.tcg-sc-story__body {
+  padding-top: 14px;
+}
+
+.tcg-sc-story__label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--sc-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tcg-sc-story__title {
+  margin: 0;
+  color: var(--sc-text);
+  font-family: inherit;
+  font-size: clamp(15px, 1.15vw, 17px);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.tcg-sc-story__text {
+  margin: 7px 0 0;
+  color: var(--sc-muted);
+  font-size: 13.5px;
+  line-height: 1.72;
+}
+
+.tcg-sc-story__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  color: var(--sc-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--sc-border-strong);
+  padding-bottom: 2px;
+}
+
+.tcg-sc-story__link:hover {
+  color: var(--sc-accent);
+  border-color: var(--sc-accent);
+}
+
+@media (max-width: 900px) {
+  .tcg-sc-story__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tcg-sc-story__item:nth-child(2) {
+    transform: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .tcg-sc-story__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+}
+
+/* ==========================================================================
+   8. 扩图细节大图  tcg-showcase-detail
+   ========================================================================== */
+
+.tcg-sc-detail {
+  padding-block: clamp(28px, 4vw, 56px);
+}
+
+.tcg-sc-detail__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--sc-radius);
+  background: var(--sc-soft);
+  aspect-ratio: var(--sc-ar-d, 21 / 9);
+}
+
+@media (max-width: 700px) {
+  .tcg-sc-detail__frame {
+    aspect-ratio: var(--sc-ar-m, 4 / 5);
+  }
+}
+
+.tcg-sc-detail--bleed .tcg-sc-detail__frame {
+  border-radius: 0;
+}
+
+.tcg-sc-detail--bleed .tcg-sc-detail__inner {
+  width: 100%;
+}
+
+.tcg-sc-detail__scrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 62%;
+  background: linear-gradient(to top, rgba(10, 12, 15, 0.78), rgba(10, 12, 15, 0));
+  pointer-events: none;
+}
+
+.tcg-sc-detail__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 28px;
+  padding: clamp(18px, 3vw, 42px);
+  color: #ffffff;
+}
+
+.tcg-sc-detail__caption-main {
+  min-width: 0;
+  max-width: 56ch;
+}
+
+.tcg-sc-detail__eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.tcg-sc-detail__title {
+  margin: 0;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: clamp(20px, 2.4vw, 32px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.tcg-sc-detail__text {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.tcg-sc-detail__cta {
+  flex: 0 0 auto;
+}
+
+.tcg-sc-detail__footnote {
+  margin: 14px 0 0;
+  color: var(--sc-muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+  .tcg-sc-detail__caption {
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .tcg-sc-detail__text {
+    display: none;
+  }
+
+  .tcg-sc-detail__cta {
+    width: 100%;
+  }
+
+  .tcg-sc-detail__cta .tcg-sc-btn {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   9. 产品双列图文  tcg-showcase-duo
+   ========================================================================== */
+
+.tcg-sc-duo__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--sc-duo-cols, 2), minmax(0, 1fr));
+  gap: clamp(16px, 2.2vw, 30px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tcg-sc-duo__card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  background: var(--sc-surface);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.tcg-sc-duo__card:hover {
+  border-color: var(--sc-border-strong);
+  box-shadow: var(--sc-shadow-soft);
+  transform: translateY(-2px);
+}
+
+.tcg-sc-duo--plain .tcg-sc-duo__card {
+  border: 0;
+  background: transparent;
+}
+
+.tcg-sc-duo__media > .tcg-sc-media {
+  border-radius: 0;
+}
+
+.tcg-sc-duo--plain .tcg-sc-duo__media > .tcg-sc-media {
+  border-radius: var(--sc-radius);
+}
+
+.tcg-sc-duo__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(16px, 2vw, 26px);
+}
+
+.tcg-sc-duo__label {
+  color: var(--sc-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tcg-sc-duo__title {
+  margin: 0;
+  color: var(--sc-text);
+  font-family: inherit;
+  font-size: clamp(17px, 1.5vw, 21px);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.tcg-sc-duo__text {
+  margin: 0;
+  color: var(--sc-muted);
+  font-size: 13.5px;
+  line-height: 1.72;
+}
+
+.tcg-sc-duo__actions {
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.tcg-sc-duo__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sc-text);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tcg-sc-duo__link::after {
+  content: "";
+  width: 16px;
+  height: 1px;
+  background: currentColor;
+  transition: width 0.2s ease;
+}
+
+.tcg-sc-duo__link:hover {
+  color: var(--sc-accent);
+}
+
+.tcg-sc-duo__link:hover::after {
+  width: 26px;
+}
+
+@media (max-width: 760px) {
+  .tcg-sc-duo__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+   10. 地区与分类入口  tcg-showcase-region
+   ========================================================================== */
+
+.tcg-sc-region__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--sc-cols, 2), minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 28px);
+}
+
+.tcg-sc-region__card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(20px, 2.6vw, 34px);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  background: var(--sc-surface);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.tcg-sc-region__card:hover {
+  border-color: var(--sc-border-strong);
+  box-shadow: var(--sc-shadow-soft);
+}
+
+.tcg-sc-region__label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--sc-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.tcg-sc-region__title {
+  margin: 0;
+  color: var(--sc-text);
+  font-family: inherit;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.tcg-sc-region__text {
+  margin: 9px 0 0;
+  color: var(--sc-muted);
+  font-size: 13.5px;
+  line-height: 1.72;
+}
+
+.tcg-sc-region__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--sc-border);
+  list-style: none;
+}
+
+.tcg-sc-region__link-row {
+  margin: 0;
+  border-bottom: 1px solid var(--sc-border);
+}
+
+.tcg-sc-region__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 2px;
+  color: var(--sc-text-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.18s ease, padding-left 0.18s ease;
+}
+
+a.tcg-sc-region__link:hover {
+  padding-left: 6px;
+  color: var(--sc-accent);
+}
+
+.tcg-sc-region__link.is-inert {
+  color: var(--sc-muted);
+  font-weight: 500;
+}
+
+.tcg-sc-region__link-meta {
+  color: var(--sc-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tcg-sc-region__link svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  opacity: 0.55;
+}
+
+.tcg-sc-region__foot {
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.tcg-sc-region__foot .tcg-sc-btn {
+  width: 100%;
+}
+
+@media (max-width: 760px) {
+  .tcg-sc-region__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+   11. 页尾行动引导  tcg-showcase-cta
+   ========================================================================== */
+
+.tcg-sc-cta {
+  padding-block: clamp(8px, 1.4vw, 18px) clamp(36px, 5vw, 72px);
+}
+
+.tcg-sc-cta__panel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  min-height: var(--sc-cta-min, 380px);
+  padding: clamp(28px, 4.4vw, 72px);
+  border-radius: var(--sc-radius);
+  background:
+    radial-gradient(120% 140% at 12% 8%, rgba(16, 185, 129, 0.24), transparent 62%),
+    linear-gradient(135deg, #12201b 0%, #101316 58%, #0d1210 100%);
+  color: #ffffff;
+}
+
+.tcg-sc-cta__panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-image: var(--sc-cta-image, none);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: var(--sc-cta-image-opacity, 1);
+  transform: scale(1.02);
+}
+
+.tcg-sc-cta__panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      100deg,
+      rgba(8, 11, 14, var(--sc-cta-scrim, 0.72)) 8%,
+      rgba(8, 11, 14, calc(var(--sc-cta-scrim, 0.72) * 0.55)) 58%,
+      rgba(8, 11, 14, calc(var(--sc-cta-scrim, 0.72) * 0.35)) 100%
+    );
+  pointer-events: none;
+}
+
+.tcg-sc-cta--center .tcg-sc-cta__panel {
+  justify-content: center;
+  text-align: center;
+}
+
+.tcg-sc-cta__content {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  max-width: 62ch;
+}
+
+.tcg-sc-cta__eyebrow {
+  display: block;
+  margin-bottom: 12px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.tcg-sc-cta__title {
+  margin: 0;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: clamp(26px, 3.4vw, 44px);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  text-shadow: 0 1px 24px rgba(0, 0, 0, 0.35);
+}
+
+.tcg-sc-cta__text {
+  margin: 14px 0 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.75;
+}
+
+.tcg-sc-cta__text > p {
+  margin: 0 0 0.6em;
+}
+
+.tcg-sc-cta__text > p:last-child {
+  margin-bottom: 0;
+}
+
+.tcg-sc-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.tcg-sc-cta--center .tcg-sc-cta__actions {
+  justify-content: center;
+}
+
+.tcg-sc-cta__note {
+  margin: 16px 0 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 760px) {
+  .tcg-sc-cta__panel {
+    min-height: var(--sc-cta-min-mobile, 320px);
+    padding: 26px 20px;
+  }
+
+  .tcg-sc-cta__actions {
+    gap: 8px;
+  }
+
+  .tcg-sc-cta__actions .tcg-sc-btn {
+    flex: 1 1 150px;
+  }
+}
+
+/* ==========================================================================
+   12. 主题编辑器提示（仅设计模式渲染）
+   ========================================================================== */
+
+.tcg-sc-editor-hint {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border: 1px dashed var(--sc-border-strong);
+  border-radius: var(--sc-radius-xs);
+  color: var(--sc-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}

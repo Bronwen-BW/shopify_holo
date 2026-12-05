@@ -1,0 +1,183 @@
+{{ 'tcg-showcase.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign ar_desktop = s.ratio_desktop | replace: 'x', ' / '
+  assign ar_mobile = s.ratio_mobile | replace: 'x', ' / '
+  assign alt_text = s.image.alt | default: s.overlay_title | escape
+-%}
+
+<section class="tcg-sc tcg-sc-detail{% if s.bleed %} tcg-sc-detail--bleed{% endif %}">
+  <div class="tcg-sc-detail__inner{% unless s.bleed %} tcg-sc__inner{% endunless %}">
+    <div class="tcg-sc-detail__frame tcg-sc-media" style="--sc-ar-d: {{ ar_desktop }}; --sc-ar-m: {{ ar_mobile }};">
+      {%- if s.image != blank -%}
+        <picture>
+          {%- if s.image_mobile != blank -%}
+            <source
+              media="(max-width: 700px)"
+              srcset="
+                {{ s.image_mobile | image_url: width: 640 }} 640w,
+                {{ s.image_mobile | image_url: width: 960 }} 960w,
+                {{ s.image_mobile | image_url: width: 1280 }} 1280w
+              "
+              sizes="100vw"
+            >
+          {%- endif -%}
+          {{
+            s.image
+            | image_url: width: 2400
+            | image_tag:
+              loading: 'lazy',
+              widths: '640, 960, 1280, 1600, 2000, 2400',
+              sizes: '100vw',
+              alt: alt_text
+          }}
+        </picture>
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- if request.design_mode -%}
+          <span class="tcg-sc-media__hint">在「扩图细节」设置中选择大图</span>
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- if s.overlay_title != blank or s.overlay_text != blank or s.link_label != blank -%}
+        <div class="tcg-sc-detail__scrim" aria-hidden="true"></div>
+        <div class="tcg-sc-detail__caption">
+          <div class="tcg-sc-detail__caption-main">
+            {%- if s.overlay_eyebrow != blank -%}
+              <span class="tcg-sc-detail__eyebrow">{{ s.overlay_eyebrow | escape }}</span>
+            {%- endif -%}
+            {%- if s.overlay_title != blank -%}
+              <h2 class="tcg-sc-detail__title">{{ s.overlay_title | escape }}</h2>
+            {%- endif -%}
+            {%- if s.overlay_text != blank -%}
+              <p class="tcg-sc-detail__text">{{ s.overlay_text | escape }}</p>
+            {%- endif -%}
+          </div>
+
+          {%- if s.link_label != blank -%}
+            <div class="tcg-sc-detail__cta">
+              {%- if s.link_url != blank -%}
+                <a class="tcg-sc-btn tcg-sc-btn--on-dark" href="{{ s.link_url }}">
+                  {{- s.link_label | escape -}}
+                </a>
+              {%- else -%}
+                <span class="tcg-sc-btn tcg-sc-btn--on-dark is-inert">{{ s.link_label | escape }}</span>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    {%- if s.footnote != blank -%}
+      <p class="tcg-sc-detail__footnote{% if s.bleed %} tcg-sc__inner{% endif %}">{{ s.footnote | escape }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "展示 · 扩图细节大图",
+  "tag": "section",
+  "class": "tcg-showcase-detail-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "图片"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "细节大图（桌面）",
+      "info": "建议 21:9 或 16:9 宽幅，主体偏右或偏左留出文字空间"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_mobile",
+      "label": "细节大图（手机，可选）"
+    },
+    {
+      "type": "select",
+      "id": "ratio_desktop",
+      "label": "桌面比例",
+      "options": [
+        { "value": "21x9", "label": "21:9 超宽" },
+        { "value": "16x9", "label": "16:9 宽幅" },
+        { "value": "3x2", "label": "3:2 横向" }
+      ],
+      "default": "21x9"
+    },
+    {
+      "type": "select",
+      "id": "ratio_mobile",
+      "label": "手机比例",
+      "options": [
+        { "value": "1x1", "label": "1:1 方形" },
+        { "value": "4x5", "label": "4:5 竖版" },
+        { "value": "3x4", "label": "3:4 竖版" }
+      ],
+      "default": "4x5"
+    },
+    {
+      "type": "checkbox",
+      "id": "bleed",
+      "label": "整幅满宽（贴边）",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "图上文字"
+    },
+    {
+      "type": "text",
+      "id": "overlay_eyebrow",
+      "label": "小标题",
+      "default": "Extended art"
+    },
+    {
+      "type": "text",
+      "id": "overlay_title",
+      "label": "标题",
+      "default": "把卡面延伸到画幅之外"
+    },
+    {
+      "type": "textarea",
+      "id": "overlay_text",
+      "label": "说明文字",
+      "default": "保留原卡构图，向四周补足画面，让细节在放大后依然成立。"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "按钮文字（可选）",
+      "default": "查看扩图服务"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "按钮链接"
+    },
+    {
+      "type": "text",
+      "id": "footnote",
+      "label": "图下备注（可选）"
+    }
+  ],
+  "presets": [
+    {
+      "name": "展示 · 扩图细节大图",
+      "category": "NIOZone 首页展示",
+      "settings": {
+        "ratio_desktop": "21x9",
+        "ratio_mobile": "4x5",
+        "bleed": true,
+        "overlay_eyebrow": "Extended art",
+        "overlay_title": "把卡面延伸到画幅之外",
+        "overlay_text": "保留原卡构图，向四周补足画面，让细节在放大后依然成立。",
+        "link_label": "查看扩图服务"
+      }
+    }
+  ]
+}
+{% endschema %}

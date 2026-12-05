@@ -4966,3 +4966,164 @@ html[data-theme="light"] ._cardBody_36e53_256 {
 
 
 
+
+/* ===== 顶部导航深色化（仅顶部导航；正文与全站其他区块继续固定浅色） =====
+   需求：顶部菜单栏背景改为深色系，正文保持此前固定浅色，不恢复昼夜切换。
+   配色：冷调深蓝灰 #131A22 系，与品牌绿 #10B981 / #34D399 协调。
+   覆盖：导航外壳胶囊、菜单胶囊、当前项、搜索框、图标按钮、购物车角标、
+        移动端下拉菜单与次级链接（均属顶部导航组件）；布局、尺寸、交互未改动。
+   选择器：以 data-tcg-header / .tcg-nav-section 为锚点 + 类名子串匹配，不依赖
+         CSS Modules 的哈希后缀，主题前台与 NIOZoneSuite WebView 预览（复用同一份
+         tcg.css 与头部类名）都会命中，不会只匹配其中一种 DOM。
+   位置：置于文件末尾，用于覆盖上方 html[data-theme="light"] 的浅色规则。 */
+
+[data-tcg-header],
+.tcg-nav-section {
+  color-scheme: dark;
+  --tcg-nav-bg: rgba(19, 26, 34, 0.92);
+  --tcg-nav-bg-scrolled: rgba(15, 21, 28, 0.97);
+  --tcg-nav-solid: #131a22;
+  --tcg-nav-inset: rgba(255, 255, 255, 0.055);
+  --tcg-nav-inset-strong: rgba(255, 255, 255, 0.13);
+  --tcg-nav-ring: rgba(255, 255, 255, 0.1);
+  --tcg-nav-ring-strong: rgba(255, 255, 255, 0.18);
+  --tcg-nav-text: #e9eff6;
+  --tcg-nav-text-dim: #a7b5c5;
+  --tcg-nav-shadow: inset 0 0 0 1px var(--tcg-nav-ring), 0 1rem 2.4rem -1.15rem rgba(3, 8, 15, 0.72);
+}
+
+/* 导航外壳（圆角全宽胶囊）与滚动收缩态 */
+html :is([data-tcg-header], .tcg-nav-section) :is([class*="_inner_"], [class*="_compact_"]) {
+  background: var(--tcg-nav-bg) !important;
+  box-shadow: var(--tcg-nav-shadow) !important;
+  border-color: transparent !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_scrolled_"] {
+  background: var(--tcg-nav-bg-scrolled) !important;
+  box-shadow: inset 0 0 0 1px var(--tcg-nav-ring),
+    0 1.25rem 2.8rem -1.2rem rgba(3, 8, 15, 0.82) !important;
+}
+
+/* 展开搜索时外层容器不再使用浅色玻璃底 */
+html :is([data-tcg-header], .tcg-nav-section) [class*="_searchOpen_"] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 菜单胶囊 */
+html :is([data-tcg-header], .tcg-nav-section) [class*="_nav_"] {
+  background: var(--tcg-nav-inset) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+}
+
+/* 导航文字与当前项 */
+html :is([data-tcg-header], .tcg-nav-section) [class*="_navLink_"] {
+  color: var(--tcg-nav-text-dim) !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_navLink_"]:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_navLinkActive_"] {
+  color: #ffffff !important;
+  background: var(--tcg-nav-inset-strong) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09) !important;
+}
+
+/* 当前项滑动指示块与当前项同色，避免叠加成两块不同底色 */
+html :is([data-tcg-header], .tcg-nav-section) [class*="_indicator_"] {
+  background: var(--tcg-nav-inset-strong) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09) !important;
+}
+
+/* 品牌字标（浅色字标在深底上对比更清晰；文字模式下用更亮的品牌绿） */
+html :is([data-tcg-header], .tcg-nav-section) [class*="_logo_"] {
+  color: #34d399 !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_logoAccent_"] {
+  color: #34d399 !important;
+}
+
+/* 搜索输入框 */
+html :is([data-tcg-header], .tcg-nav-section) [class*="_searchInput_"] {
+  background: rgba(255, 255, 255, 0.075) !important;
+  color: var(--tcg-nav-text) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_searchInput_"]::placeholder {
+  color: #9fadbc !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_searchInput_"]:focus {
+  background: rgba(255, 255, 255, 0.11) !important;
+  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.62) !important;
+}
+
+/* 图标按钮：搜索 / 拍照搜卡 / 账户 / 移动端菜单按钮 */
+html :is([data-tcg-header], .tcg-nav-section)
+  :is([class*="_iconBtn_"], [class*="_searchTrigger_"], [class*="_trigger_"], [class*="_menuBtn_"]) {
+  color: #c4d1de !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section)
+  :is([class*="_iconBtn_"], [class*="_searchTrigger_"], [class*="_trigger_"], [class*="_menuBtn_"]):hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* 购物车按钮与数量角标（角标描边跟随深色导航，避免残留白色光圈） */
+html :is([data-tcg-header], .tcg-nav-section) [class*="_cartBtn_"] {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #eef3f9 !important;
+  box-shadow: inset 0 0 0 1px var(--tcg-nav-ring-strong) !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_cartBtn_"]:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24) !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_cartFilled_"] {
+  color: #ffffff !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_cartCount_"] {
+  box-shadow: 0 0 0 2.5px var(--tcg-nav-solid) !important;
+}
+
+/* 移动端下拉菜单（属同一顶部导航组件） */
+html :is([data-tcg-header], .tcg-nav-section) [class*="_menu_"] {
+  background: var(--tcg-nav-bg-scrolled) !important;
+  box-shadow: inset 0 0 0 1px var(--tcg-nav-ring),
+    0 1.5rem 3rem -1rem rgba(0, 0, 0, 0.75) !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_menuLink_"] {
+  color: #dbe4ee !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_menuLink_"]:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_menuLinkActive_"] {
+  color: #d1fae5 !important;
+  background: rgba(16, 185, 129, 0.16) !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_menuSecondary_"] a {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #e8eef5 !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12) !important;
+}
+
+html :is([data-tcg-header], .tcg-nav-section) [class*="_menuSecondary_"] a:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2) !important;
+}

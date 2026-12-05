@@ -1,0 +1,241 @@
+{{ 'tcg-showcase.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign ratio_class = 'tcg-sc-ratio--' | append: s.image_ratio
+  assign card_count = 0
+  for block in section.blocks
+    if block.type == 'card'
+      assign card_count = card_count | plus: 1
+    endif
+  endfor
+  assign columns = s.columns | default: 2
+-%}
+
+<section class="tcg-sc tcg-sc-duo{% if s.card_style == 'plain' %} tcg-sc-duo--plain{% endif %}" aria-labelledby="tcg-sc-duo-title-{{ section.id }}">
+  <div class="tcg-sc__inner">
+    <div class="tcg-sc-head">
+      <div class="tcg-sc-head__main">
+        {%- if s.eyebrow != blank -%}
+          <p class="tcg-sc-eyebrow">{{ s.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 id="tcg-sc-duo-title-{{ section.id }}" class="tcg-sc-title">{{ s.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if s.description != blank -%}
+          <div class="tcg-sc-desc">{{ s.description }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <ul class="tcg-sc-duo__grid" role="list" style="--sc-duo-cols: {{ columns }};">
+      {%- if card_count > 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type != 'card' -%}{%- continue -%}{%- endif -%}
+          {%- assign caption = block.settings.title | default: block.settings.image.alt -%}
+          <li class="tcg-sc-duo__card" {{ block.shopify_attributes }}>
+            <div class="tcg-sc-duo__media">
+              <div class="tcg-sc-media {{ ratio_class }}{% if block.settings.image == blank %} tcg-sc-media--empty{% endif %}">
+                {%- if block.settings.image != blank -%}
+                  {{
+                    block.settings.image
+                    | image_url: width: 1200
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '400, 600, 800, 1200',
+                      sizes: '(min-width: 761px) 46vw, 100vw',
+                      alt: caption
+                  }}
+                {%- else -%}
+                  {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+                  {%- if request.design_mode and forloop.first -%}
+                    <span class="tcg-sc-media__hint">为「图文卡」区块选择图片</span>
+                  {%- endif -%}
+                {%- endif -%}
+              </div>
+            </div>
+
+            <div class="tcg-sc-duo__body">
+              {%- if block.settings.label != blank -%}
+                <span class="tcg-sc-duo__label">{{ block.settings.label | escape }}</span>
+              {%- endif -%}
+              {%- if block.settings.title != blank -%}
+                <h3 class="tcg-sc-duo__title">{{ block.settings.title | escape }}</h3>
+              {%- endif -%}
+              {%- if block.settings.text != blank -%}
+                <p class="tcg-sc-duo__text">{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+              {%- if block.settings.link_label != blank -%}
+                <div class="tcg-sc-duo__actions">
+                  {%- if block.settings.link != blank -%}
+                    <a class="tcg-sc-duo__link" href="{{ block.settings.link }}">{{ block.settings.link_label | escape }}</a>
+                  {%- else -%}
+                    <span class="tcg-sc-duo__link is-inert">{{ block.settings.link_label | escape }}</span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for i in (1..2) -%}
+          <li class="tcg-sc-duo__card">
+            <div class="tcg-sc-duo__media">
+              <div class="tcg-sc-media tcg-sc-media--empty {{ ratio_class }}">
+                {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+              </div>
+            </div>
+            <div class="tcg-sc-duo__body">
+              <span class="tcg-sc-duo__label">SERIES</span>
+              <h3 class="tcg-sc-duo__title">图文卡 {{ i }}</h3>
+              <p class="tcg-sc-duo__text">在主题编辑器中添加「图文卡」区块并选择图片。</p>
+            </div>
+          </li>
+        {%- endfor -%}
+      {%- endif -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "展示 · 产品双列图文",
+  "tag": "section",
+  "class": "tcg-showcase-duo-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "标题"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "顶部小标题",
+      "default": "Collections"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "标题",
+      "default": "两张图文，两种收藏方向"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "说明文字",
+      "default": "<p>上方大图、下方文字，用于并列推荐两个系列或两类服务。</p>"
+    },
+    {
+      "type": "header",
+      "content": "样式"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "图片比例",
+      "options": [
+        { "value": "4x3", "label": "4:3 横向" },
+        { "value": "3x2", "label": "3:2 横向" },
+        { "value": "1x1", "label": "1:1 方形" },
+        { "value": "4x5", "label": "4:5 竖版" }
+      ],
+      "default": "4x3"
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "每行数量",
+      "options": [
+        { "value": "2", "label": "两列" },
+        { "value": "3", "label": "三列" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "卡片外观",
+      "options": [
+        { "value": "card", "label": "描边卡片" },
+        { "value": "plain", "label": "无边框" }
+      ],
+      "default": "card"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "图文卡",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "图片"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "小标签",
+          "default": "Pokémon"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "标题",
+          "default": "卡砖与展示方案"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "说明文字",
+          "default": "以亚克力封装固定卡面，让收藏可以长期陈列。"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "链接文字",
+          "default": "查看详情"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "链接地址"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "展示 · 产品双列图文",
+      "category": "NIOZone 首页展示",
+      "settings": {
+        "eyebrow": "Collections",
+        "heading": "两张图文，两种收藏方向",
+        "image_ratio": "4x3",
+        "columns": "2",
+        "card_style": "card"
+      },
+      "blocks": [
+        {
+          "type": "card",
+          "settings": {
+            "label": "Display",
+            "title": "卡砖与展示方案",
+            "text": "以亚克力封装固定卡面，让收藏可以长期陈列。",
+            "link_label": "查看详情"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "label": "Grading",
+            "title": "鉴定卡壳",
+            "text": "为高价值单卡提供保护与展示兼具的封装选择。",
+            "link_label": "查看详情"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

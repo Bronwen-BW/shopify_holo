@@ -1,0 +1,222 @@
+/* ==========================================================================
+   NIOZone · 买家评价轮播  (assets/tcg-showcase-reviews.css)
+   适用分区：tcg-showcase-reviews
+
+   设计约束：
+     1) 只消费 tcg-showcase.css 已定义的 --sc-* 令牌与浅色主题 --tcg-* 令牌，
+        不定义、不覆盖全局颜色；
+     2) 轮播骨架复用 .tcg-sc-wall 的 viewport / track / slide / arrow / dot，
+        本文件只描述评论卡片本身，因此不影响其它分区；
+     3) 所有选择器以 .tcg-rev 或 .tcg-sc-reviews 作用域开头，可重复添加实例。
+   ========================================================================== */
+
+/* ---------- 1. 轮播骨架微调（仅本分区作用域） ---------- */
+
+.tcg-sc-reviews .tcg-sc-wall__viewport {
+  padding-block: 2px;
+}
+
+.tcg-sc-reviews .tcg-sc-wall__track {
+  align-items: stretch;
+}
+
+.tcg-sc-reviews .tcg-sc-wall__slide {
+  display: flex;
+}
+
+.tcg-sc-reviews .tcg-sc-wall__dots {
+  margin-top: clamp(18px, 2.2vw, 28px);
+}
+
+.tcg-rev-nav {
+  flex-shrink: 0;
+}
+
+/* ---------- 2. 评论卡片 ---------- */
+
+.tcg-rev-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  align-items: stretch;
+  gap: clamp(16px, 2.2vw, 34px);
+  width: 100%;
+  flex: 1 1 auto;
+  padding: clamp(16px, 1.9vw, 28px);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  background: var(--sc-surface);
+  box-shadow: var(--sc-shadow-soft);
+}
+
+.tcg-rev-card__media {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  border-radius: calc(var(--sc-radius) - 6px);
+  background: var(--sc-soft);
+}
+
+.tcg-rev-card__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.tcg-rev-card__quote {
+  position: relative;
+  margin: 0;
+  padding-top: 34px;
+}
+
+.tcg-rev-card__quote::before {
+  content: "\201C";
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  color: var(--sc-accent);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.26;
+  pointer-events: none;
+}
+
+.tcg-rev-card__quote > p {
+  margin: 0;
+  color: var(--sc-text);
+  font-size: clamp(15px, 1.3vw, 18px);
+  line-height: 1.78;
+  overflow-wrap: anywhere;
+}
+
+.tcg-rev-card__author {
+  margin: 0;
+  color: var(--sc-muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.tcg-rev-card__author::before {
+  content: "—";
+  margin-right: 8px;
+  color: var(--sc-border-strong);
+}
+
+.tcg-rev-card__note {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px dashed var(--sc-border-strong);
+  border-radius: var(--sc-radius-xs);
+  background: var(--sc-soft);
+  color: var(--sc-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* 只有文字：单列，字号略微放大 */
+.tcg-rev-card--text-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tcg-rev-card--text-only .tcg-rev-card__quote > p {
+  font-size: clamp(16px, 1.6vw, 21px);
+  line-height: 1.72;
+}
+
+/* 只有图片：单列，横向比例 */
+.tcg-rev-card--image-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tcg-rev-card--image-only .tcg-rev-card__media {
+  aspect-ratio: 16 / 9;
+}
+
+/* ---------- 3. 编辑态空评论占位 ---------- */
+
+.tcg-rev-empty__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sc-gap);
+}
+
+.tcg-rev-card--empty {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 132px;
+  border-style: dashed;
+  background: var(--sc-soft);
+  box-shadow: none;
+}
+
+.tcg-rev-card--empty .tcg-rev-card__body {
+  justify-content: center;
+  gap: 10px;
+}
+
+.tcg-rev-card__bar {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--sc-border-strong);
+  opacity: 0.32;
+}
+
+.tcg-rev-card__bar--short {
+  width: 56%;
+}
+
+/* ---------- 4. 响应式 ---------- */
+
+@media (max-width: 1100px) {
+  .tcg-rev-card {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+
+  .tcg-rev-empty__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .tcg-rev-card,
+  .tcg-rev-card--text-only,
+  .tcg-rev-card--image-only {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .tcg-rev-card__media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .tcg-rev-card__quote {
+    padding-top: 28px;
+  }
+
+  .tcg-rev-card__quote::before {
+    font-size: 46px;
+  }
+
+  .tcg-rev-card--text-only .tcg-rev-card__quote > p {
+    font-size: 15.5px;
+  }
+
+  .tcg-rev-empty__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tcg-rev-nav {
+    order: 3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tcg-rev-card {
+    transition: none;
+  }
+}

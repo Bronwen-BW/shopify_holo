@@ -1,0 +1,218 @@
+{{ 'tcg-showcase.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign scrim = s.overlay_scrim | divided_by: 100.0
+  assign min_h = s.min_height | default: 380
+  assign min_h_mobile = min_h | minus: 60
+  if min_h_mobile < 260
+    assign min_h_mobile = 260
+  endif
+
+  assign image_style = 'none'
+  if s.image != blank
+    assign image_src = s.image | image_url: width: 2400
+    assign image_style = "url('" | append: image_src | append: "')"
+  endif
+
+  assign has_buttons = false
+  for block in section.blocks
+    if block.type == 'button'
+      assign has_buttons = true
+      break
+    endif
+  endfor
+-%}
+
+<section class="tcg-sc tcg-sc-cta{% if s.alignment == 'center' %} tcg-sc-cta--center{% endif %}">
+  <div class="tcg-sc__inner">
+    <div
+      class="tcg-sc-cta__panel"
+      style="--sc-cta-image: {{ image_style }}; --sc-cta-scrim: {{ scrim }}; --sc-cta-min: {{ min_h }}px; --sc-cta-min-mobile: {{ min_h_mobile }}px;"
+    >
+      <div class="tcg-sc-cta__content">
+        {%- if s.eyebrow != blank -%}
+          <span class="tcg-sc-cta__eyebrow">{{ s.eyebrow | escape }}</span>
+        {%- endif -%}
+
+        {%- if s.heading != blank -%}
+          <h2 class="tcg-sc-cta__title">{{ s.heading | escape }}</h2>
+        {%- endif -%}
+
+        {%- if s.text != blank -%}
+          <div class="tcg-sc-cta__text">{{ s.text }}</div>
+        {%- endif -%}
+
+        {%- if has_buttons -%}
+          <div class="tcg-sc-cta__actions">
+            {%- for block in section.blocks -%}
+              {%- if block.type != 'button' -%}{%- continue -%}{%- endif -%}
+              {%- if block.settings.label == blank -%}{%- continue -%}{%- endif -%}
+              {%- assign btn_style = 'tcg-sc-btn--on-dark' -%}
+              {%- if block.settings.style == 'outline' -%}
+                {%- assign btn_style = 'tcg-sc-btn--outline-dark' -%}
+              {%- elsif block.settings.style == 'accent' -%}
+                {%- assign btn_style = 'tcg-sc-btn--primary' -%}
+              {%- endif -%}
+              {%- if block.settings.link != blank -%}
+                <a class="tcg-sc-btn {{ btn_style }}" href="{{ block.settings.link }}" {{ block.shopify_attributes }}>
+                  {{- block.settings.label | escape -}}
+                </a>
+              {%- else -%}
+                <span class="tcg-sc-btn {{ btn_style }} is-inert" {{ block.shopify_attributes }}>
+                  {{- block.settings.label | escape -}}
+                </span>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- if s.note != blank -%}
+          <p class="tcg-sc-cta__note">{{ s.note | escape }}</p>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "展示 · 页尾行动引导",
+  "tag": "section",
+  "class": "tcg-showcase-cta-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "文案"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "顶部小标题",
+      "default": "Start your collection"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "标题",
+      "default": "把喜欢的卡，做成可以展示的作品"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "说明文字",
+      "default": "<p>卡砖、卡壳与扩图服务可按卡定制，也支持批量与合作需求。</p>"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "补充备注（可选）"
+    },
+    {
+      "type": "header",
+      "content": "背景图"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "背景图（可选）",
+      "info": "留空时使用品牌渐变底色"
+    },
+    {
+      "type": "range",
+      "id": "overlay_scrim",
+      "label": "背景图压暗程度",
+      "min": 20,
+      "max": 90,
+      "step": 5,
+      "unit": "%",
+      "default": 65
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "label": "桌面最小高度",
+      "min": 240,
+      "max": 640,
+      "step": 20,
+      "unit": "px",
+      "default": 380
+    },
+    {
+      "type": "header",
+      "content": "排版"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "文字对齐",
+      "options": [
+        { "value": "left", "label": "左对齐" },
+        { "value": "center", "label": "居中" }
+      ],
+      "default": "left"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "button",
+      "name": "按钮",
+      "limit": 3,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "按钮文字",
+          "default": "立即选购"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "按钮链接"
+        },
+        {
+          "type": "select",
+          "id": "style",
+          "label": "按钮样式",
+          "options": [
+            { "value": "solid", "label": "白色实底" },
+            { "value": "outline", "label": "白色描边" },
+            { "value": "accent", "label": "品牌主色" }
+          ],
+          "default": "solid"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "展示 · 页尾行动引导",
+      "category": "NIOZone 首页展示",
+      "settings": {
+        "eyebrow": "Start your collection",
+        "heading": "把喜欢的卡，做成可以展示的作品",
+        "overlay_scrim": 65,
+        "min_height": 380,
+        "alignment": "left"
+      },
+      "blocks": [
+        {
+          "type": "button",
+          "settings": {
+            "label": "立即选购",
+            "link": "/collections/all",
+            "style": "solid"
+          }
+        },
+        {
+          "type": "button",
+          "settings": {
+            "label": "联系我们",
+            "style": "outline"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

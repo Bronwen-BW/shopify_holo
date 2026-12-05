@@ -1,6 +1,6 @@
 {%- comment -%}
   TCG 风格顶部导航（浮动胶囊）
-  含导航链接、Shopify 官方搜索、单一图标黑夜/白天模式切换按钮、账户/登录、购物车
+  含导航链接、Shopify 官方搜索、账户/登录、购物车（全站固定浅色，不提供昼夜切换按钮）
 {%- endcomment -%}
 {%- comment -%} EDITOR_SYNC_DEFAULTS_BEGIN {%- endcomment -%}
 {%- assign editor_hide_logo_icon = true -%}
@@ -12,12 +12,7 @@
 {%- comment -%} EDITOR_SYNC_DEFAULTS_END {%- endcomment -%}
 {%- assign brand_prefix = editor_brand_prefix | default: section.settings.brand_prefix | default: 'TCG' -%}
 {%- assign brand_accent = editor_brand_accent | default: section.settings.brand_accent | default: 'Haven' -%}
-{%- assign show_theme_toggle = true -%}
-{%- if section.settings.enable_theme_toggle == false -%}
-  {%- assign show_theme_toggle = false -%}
-{%- endif -%}
-
-<header class="_navbar_1hxzp_1" data-tcg-header data-default-theme="{{ section.settings.default_theme_mode | default: settings.default_theme_mode | default: 'dark' }}">
+<header class="_navbar_1hxzp_1" data-tcg-header data-default-theme="light">
   <div class="_inner_1hxzp_10">
 
     {%- comment %} 品牌 Logo（支持隐藏左侧图标 + 支持品牌文字或直传品牌图片） {% endcomment -%}
@@ -107,27 +102,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.35-4.35"></path></svg>
         </button>
       </form>
-
-      {%- comment %} 黑夜/白天模式切换：导航栏单一图标按钮 {% endcomment -%}
-      {%- if show_theme_toggle -%}
-        <button
-          type="button"
-          class="_iconBtn_1hxzp_244 tcg-theme-toggle"
-          data-theme-toggle
-          aria-label="切换白天/黑夜模式"
-          title="切换白天/黑夜模式"
-        >
-          {%- comment %} 太阳图标（在黑夜模式下显示，点击切换到白天） {% endcomment -%}
-          <svg class="tcg-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.5"></circle>
-            <path d="M12 2.5v2.2M12 19.3v2.2M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2.5 12h2.2M19.3 12h2.2M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"></path>
-          </svg>
-          {%- comment %} 月亮图标（在白天模式下显示，点击切换到黑夜） {% endcomment -%}
-          <svg class="tcg-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
-          </svg>
-        </button>
-      {%- endif -%}
 
       {%- comment %} 拍照搜卡（保留 UI，触发隐藏文件选择） {% endcomment -%}
       <button type="button" class="_trigger_laq6k_1" aria-label="Search by photo of a card" data-photo-trigger title="Search by photo of a card">

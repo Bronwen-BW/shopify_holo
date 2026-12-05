@@ -1,0 +1,287 @@
+{{ 'tcg-showcase.css' | asset_url | stylesheet_tag }}
+{{ 'tcg-showcase-reviews.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'tcg-showcase.js' | asset_url }}" defer></script>
+
+{%- liquid
+  assign s = section.settings
+  assign heading_text = s.heading | default: '买家评价'
+
+  assign autoplay_ms = 0
+  if s.autoplay
+    assign autoplay_ms = s.autoplay_speed | times: 1000
+  endif
+
+  assign review_count = 0
+-%}
+
+{%- capture review_slides -%}
+  {%- for block in section.blocks -%}
+    {%- if block.type != 'review' -%}
+      {%- continue -%}
+    {%- endif -%}
+
+    {%- liquid
+      assign review_body = block.settings.body | strip
+      assign has_body = false
+      if review_body != blank
+        assign has_body = true
+      endif
+
+      assign author_text = block.settings.author | strip
+
+      assign raw_asset = block.settings.review_image_asset | strip
+      assign asset_file = ''
+      if raw_asset != blank
+        assign asset_base = raw_asset | remove: 'shopify://shop_images/' | split: '/' | last
+        assign asset_key = asset_base | downcase
+        assign base_parts = asset_key | split: ' '
+        assign name_head = asset_key | slice: 0, 7
+        assign name_tail4 = asset_key | slice: -4, 4
+        assign name_tail5 = asset_key | slice: -5, 5
+
+        assign name_ok = false
+        if name_head == 'review-' and base_parts.size == 1
+          assign name_ok = true
+        endif
+        if asset_key contains '"' or asset_key contains '<' or asset_key contains '>' or asset_key contains '?' or asset_key contains '#' or asset_key contains '&' or asset_key contains '%' or asset_key contains '..'
+          assign name_ok = false
+        endif
+
+        assign ext_ok = false
+        if name_tail4 == '.jpg' or name_tail4 == '.png' or name_tail4 == '.gif' or name_tail5 == '.jpeg' or name_tail5 == '.webp' or name_tail5 == '.avif'
+          assign ext_ok = true
+        endif
+
+        if name_ok and ext_ok
+          assign asset_file = asset_base
+        endif
+      endif
+
+      assign has_asset = false
+      if asset_file != blank
+        assign has_asset = true
+      endif
+
+      assign card_image = block.settings.review_image
+      assign has_picker = false
+      if card_image != blank
+        assign has_picker = true
+      endif
+
+      assign alt_text = author_text | default: heading_text
+    -%}
+
+    {%- if has_body or has_asset or has_picker -%}
+      {%- assign review_count = review_count | plus: 1 -%}
+      <li class="tcg-sc-wall__slide tcg-rev-slide" data-tcs-slide {{ block.shopify_attributes }}>
+        <article class="tcg-rev-card{% unless has_asset or has_picker %} tcg-rev-card--text-only{% endunless %}{% if has_body == false %} tcg-rev-card--image-only{% endif %}">
+          {%- if has_asset or has_picker -%}
+            <figure class="tcg-sc-media tcg-rev-card__media">
+              {%- if has_asset -%}
+                <img
+                  src="{{ asset_file | asset_url }}"
+                  alt="{{ alt_text | escape }}"
+                  loading="lazy"
+                  decoding="async"
+                  width="900"
+                  height="675"
+                >
+              {%- else -%}
+                {{
+                  card_image
+                  | image_url: width: 900
+                  | image_tag:
+                    loading: 'lazy',
+                    widths: '320, 480, 720, 900',
+                    sizes: '(min-width: 901px) 420px, 92vw',
+                    alt: alt_text
+                }}
+              {%- endif -%}
+            </figure>
+          {%- endif -%}
+
+          {%- if has_body or author_text != blank -%}
+            <div class="tcg-rev-card__body">
+              {%- if request.design_mode and raw_asset != blank and has_asset == false -%}
+                <p class="tcg-rev-card__note">
+                  未识别「{{ raw_asset | escape }}」，本地图片文件名需为 review- 开头的 jpg/jpeg/png/webp/gif/avif。
+                </p>
+              {%- endif -%}
+              {%- if has_body -%}
+                <blockquote class="tcg-rev-card__quote">
+                  <p>{{ review_body | escape | newline_to_br }}</p>
+                </blockquote>
+              {%- endif -%}
+              {%- if author_text != blank -%}
+                <p class="tcg-rev-card__author">{{ author_text | escape }}</p>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </article>
+      </li>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if review_count > 0 -%}
+  <section
+    class="tcg-sc tcg-sc-wall tcg-sc-reviews"
+    aria-label="{{ heading_text | escape }}"
+    data-tcs-carousel
+    data-tcs-autoplay="{{ autoplay_ms }}"
+    data-tcs-label-page="第 {n} 条评价"
+    style="--sc-per-d: 1; --sc-per-t: 1; --sc-per-m: 1;"
+  >
+    <div class="tcg-sc__inner">
+      <div class="tcg-sc-head">
+        <div class="tcg-sc-head__main">
+          <h2 class="tcg-sc-title">{{ heading_text | escape }}</h2>
+        </div>
+
+        <div class="tcg-sc-wall__nav tcg-rev-nav" data-tcs-nav hidden>
+          <button
+            type="button"
+            class="tcg-sc-wall__arrow"
+            data-tcs-prev
+            aria-label="上一条评价"
+            aria-controls="tcg-sc-reviews-track-{{ section.id }}"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="tcg-sc-wall__arrow"
+            data-tcs-next
+            aria-label="下一条评价"
+            aria-controls="tcg-sc-reviews-track-{{ section.id }}"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="tcg-sc-reviews-track-{{ section.id }}"
+        class="tcg-sc-wall__viewport tcg-rev-viewport"
+        data-tcs-viewport
+        tabindex="0"
+      >
+        <ul class="tcg-sc-wall__track tcg-rev-track" role="list">
+          {{ review_slides }}
+        </ul>
+      </div>
+
+      <div class="tcg-sc-wall__dots tcg-rev-dots" data-tcs-dots aria-label="评价分页"></div>
+    </div>
+  </section>
+{%- elsif request.design_mode -%}
+  <section class="tcg-sc tcg-sc-reviews tcg-sc-reviews--empty" aria-label="{{ heading_text | escape }}">
+    <div class="tcg-sc__inner">
+      <div class="tcg-sc-head">
+        <div class="tcg-sc-head__main">
+          <h2 class="tcg-sc-title">{{ heading_text | escape }}</h2>
+        </div>
+      </div>
+
+      <div class="tcg-rev-empty__grid">
+        {%- for i in (1..3) -%}
+          <div class="tcg-rev-card tcg-rev-card--empty tcg-rev-card--text-only" aria-hidden="true">
+            <div class="tcg-rev-card__body">
+              {%- if forloop.first -%}
+                <p class="tcg-rev-card__note">
+                  添加「评论」区块后，在这里填写昵称、评价内容或上传图片；有多条评价时会自动轮播。
+                </p>
+              {%- else -%}
+                <span class="tcg-rev-card__bar"></span>
+                <span class="tcg-rev-card__bar tcg-rev-card__bar--short"></span>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "展示 · 买家评价轮播",
+  "tag": "section",
+  "class": "tcg-showcase-reviews-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "标题"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "标题",
+      "default": "买家评价"
+    },
+    {
+      "type": "header",
+      "content": "轮播设置"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "自动轮播（两条及以上评价时生效）",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "自动轮播间隔（秒）",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "评论",
+      "settings": [
+        {
+          "type": "text",
+          "id": "author",
+          "label": "昵称（可选）"
+        },
+        {
+          "type": "textarea",
+          "id": "body",
+          "label": "评价内容"
+        },
+        {
+          "type": "image_picker",
+          "id": "review_image",
+          "label": "评价图片"
+        },
+        {
+          "type": "text",
+          "id": "review_image_asset",
+          "label": "本地图片文件名（优先于上方图片）",
+          "info": "填主题 assets 内的文件名，例如 review-card-01.jpg。仅接受 review- 开头、jpg/jpeg/png/webp/gif/avif 结尾的文件名。"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "展示 · 买家评价轮播",
+      "category": "NIOZone 首页展示",
+      "settings": {
+        "heading": "买家评价",
+        "autoplay": true,
+        "autoplay_speed": 5
+      }
+    }
+  ]
+}
+{% endschema %}

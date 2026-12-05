@@ -1,7 +1,7 @@
 /* =====================================================================
  * TCG 主题交互脚本（原生 JS，无依赖，全部对接 Shopify 官方接口）
  * 模块：
- *   1. 昼夜模式切换（导航栏单一图标按钮 + localStorage 持久化）
+ *   1. 浅色模式锁定（全站固定浅色，不再提供昼夜切换）
  *   2. 路由顶部进度条
  *   3. 滚动时导航收缩 + 阴影
  *   4. Shopify 官方商品搜索展开与提交
@@ -42,35 +42,12 @@
   }
 
   /* -------------------------------------------------------------------
-   * 1. 黑夜 / 白天模式切换（导航栏单一图标按钮）
+   * 1. 浅色模式锁定（全站固定浅色，忽略旧本地记忆与设备深色偏好）
    * ----------------------------------------------------------------- */
-  (function themeModeToggle() {
+  (function themeModeLock() {
     var html = document.documentElement;
-    var header = document.querySelector('[data-tcg-header]');
-    var defaultMode = (header && header.getAttribute('data-default-theme')) || html.getAttribute('data-theme') || 'dark';
-
-    function applyTheme(mode, persist) {
-      var normalized = mode === 'light' ? 'light' : 'dark';
-      html.setAttribute('data-theme', normalized);
-      if (persist) {
-        try { localStorage.setItem('tcg-theme', normalized); } catch (e) {}
-      }
-      document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
-        var isLight = normalized === 'light';
-        btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
-        btn.setAttribute('title', isLight ? '切换到黑夜模式 (Switch to Dark Mode)' : '切换到白天模式 (Switch to Light Mode)');
-        btn.setAttribute('aria-label', isLight ? '切换到黑夜模式' : '切换到白天模式');
-      });
-    }
-
-    var saved = null;
-    try { saved = localStorage.getItem('tcg-theme'); } catch (e) {}
-    applyTheme(saved === 'light' || saved === 'dark' ? saved : defaultMode, false);
-
-    on('[data-theme-toggle]', 'click', function () {
-      var current = html.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-      applyTheme(current === 'light' ? 'dark' : 'light', true);
-    });
+    html.setAttribute('data-theme', 'light');
+    try { localStorage.removeItem('tcg-theme'); } catch (e) {}
   })();
 
   /* -------------------------------------------------------------------

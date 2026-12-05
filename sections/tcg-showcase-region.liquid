@@ -1,0 +1,257 @@
+{{ 'tcg-showcase.css' | asset_url | stylesheet_tag }}
+
+{%- comment -%}
+  地区卡结构：每个「地区卡」区块 = 一张卡片，其后的「分类链接」区块自动归入该卡片，
+  直到下一个「地区卡」区块出现为止。分类链接数量可增可减，卡片也可重复添加任意张。
+  实现方式：外层只遍历 region 区块，内层从该区块之后继续遍历，遇到下一个 region 即停止，
+  因此不跨条件分支拆分 HTML 标签，静态解析与线上渲染结构一致。
+{%- endcomment -%}
+
+{%- liquid
+  assign s = section.settings
+  assign columns = s.columns | default: '2'
+  assign region_count = 0
+  for block in section.blocks
+    if block.type == 'region'
+      assign region_count = region_count | plus: 1
+    endif
+  endfor
+-%}
+
+<section class="tcg-sc tcg-sc-region" aria-labelledby="tcg-sc-region-title-{{ section.id }}">
+  <div class="tcg-sc__inner">
+    <div class="tcg-sc-head">
+      <div class="tcg-sc-head__main">
+        {%- if s.eyebrow != blank -%}
+          <p class="tcg-sc-eyebrow">{{ s.eyebrow | escape }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 id="tcg-sc-region-title-{{ section.id }}" class="tcg-sc-title">{{ s.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if s.description != blank -%}
+          <div class="tcg-sc-desc">{{ s.description }}</div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="tcg-sc-region__grid" style="--sc-cols: {{ columns }};">
+      {%- if region_count > 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type != 'region' -%}{%- continue -%}{%- endif -%}
+
+          {%- assign region_pos = forloop.index0 -%}
+          {%- assign link_start = region_pos | plus: 1 -%}
+
+          <div class="tcg-sc-region__card" {{ block.shopify_attributes }}>
+            {%- if block.settings.label != blank -%}
+              <span class="tcg-sc-region__label">{{ block.settings.label | escape }}</span>
+            {%- endif -%}
+            {%- if block.settings.title != blank -%}
+              <h3 class="tcg-sc-region__title">{{ block.settings.title | escape }}</h3>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <p class="tcg-sc-region__text">{{ block.settings.text | escape }}</p>
+            {%- endif -%}
+
+            <ul class="tcg-sc-region__links" role="list">
+              {%- for peer in section.blocks offset: link_start -%}
+                {%- if peer.type == 'region' -%}{%- break -%}{%- endif -%}
+                {%- if peer.type != 'link' -%}{%- continue -%}{%- endif -%}
+                {%- assign link_label = peer.settings.label | default: '分类链接' -%}
+                <li class="tcg-sc-region__link-row" {{ peer.shopify_attributes }}>
+                  {%- if peer.settings.url != blank -%}
+                    <a class="tcg-sc-region__link" href="{{ peer.settings.url }}">
+                      <span>{{ link_label | escape }}</span>
+                      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path d="M5 12h13M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    </a>
+                  {%- else -%}
+                    <span class="tcg-sc-region__link is-inert">
+                      <span>{{ link_label | escape }}</span>
+                      {%- if peer.settings.meta != blank -%}
+                        <span class="tcg-sc-region__link-meta">{{ peer.settings.meta | escape }}</span>
+                      {%- endif -%}
+                    </span>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ul>
+
+            {%- if block.settings.link_label != blank -%}
+              <div class="tcg-sc-region__foot">
+                {%- if block.settings.link != blank -%}
+                  <a class="tcg-sc-btn tcg-sc-btn--secondary" href="{{ block.settings.link }}">
+                    {{- block.settings.link_label | escape -}}
+                  </a>
+                {%- else -%}
+                  <span class="tcg-sc-btn tcg-sc-btn--secondary is-inert">
+                    {{- block.settings.link_label | escape -}}
+                  </span>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      {%- else -%}
+        {%- for i in (1..2) -%}
+          <div class="tcg-sc-region__card">
+            <span class="tcg-sc-region__label">Region {{ i }}</span>
+            <h3 class="tcg-sc-region__title">地区卡 {{ i }}</h3>
+            <p class="tcg-sc-region__text">添加「地区卡」区块设置标题，随后添加「分类链接」区块。</p>
+            <ul class="tcg-sc-region__links" role="list">
+              <li class="tcg-sc-region__link-row">
+                <span class="tcg-sc-region__link is-inert"><span>分类链接</span></span>
+              </li>
+              <li class="tcg-sc-region__link-row">
+                <span class="tcg-sc-region__link is-inert"><span>分类链接</span></span>
+              </li>
+              <li class="tcg-sc-region__link-row">
+                <span class="tcg-sc-region__link is-inert"><span>分类链接</span></span>
+              </li>
+            </ul>
+          </div>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "展示 · 地区与分类入口",
+  "tag": "section",
+  "class": "tcg-showcase-region-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "标题"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "顶部小标题",
+      "default": "Shop by region"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "标题",
+      "default": "按地区与分类进入"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "说明文字",
+      "default": "<p>两张纯文字入口卡，各带三条分类链接与进入按钮。</p>"
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "每行卡片数",
+      "options": [
+        { "value": "2", "label": "两列" },
+        { "value": "3", "label": "三列" }
+      ],
+      "default": "2"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "region",
+      "name": "地区卡",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "小标签",
+          "default": "Region"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "地区标题",
+          "default": "台湾与亚洲"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "说明文字",
+          "default": "本地仓储直发，支持亚洲主要地区的语言与配送。"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "进入按钮文字",
+          "default": "进入该地区"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "进入按钮链接"
+        }
+      ]
+    },
+    {
+      "type": "link",
+      "name": "分类链接（归入上方地区卡）",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "链接文字",
+          "default": "分类链接"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "链接地址"
+        },
+        {
+          "type": "text",
+          "id": "meta",
+          "label": "右侧补充说明（可选）",
+          "info": "仅在未填写链接地址时显示"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "展示 · 地区与分类入口",
+      "category": "NIOZone 首页展示",
+      "settings": {
+        "eyebrow": "Shop by region",
+        "heading": "按地区与分类进入",
+        "columns": "2"
+      },
+      "blocks": [
+        {
+          "type": "region",
+          "settings": {
+            "label": "Region · Asia",
+            "title": "台湾与亚洲",
+            "text": "本地仓储直发，支持亚洲主要地区的语言与配送。",
+            "link_label": "进入该地区"
+          }
+        },
+        { "type": "link", "settings": { "label": "宝可梦卡牌" } },
+        { "type": "link", "settings": { "label": "航海王卡牌" } },
+        { "type": "link", "settings": { "label": "展示卡砖与卡壳" } },
+        {
+          "type": "region",
+          "settings": {
+            "label": "Region · Global",
+            "title": "欧美与海外",
+            "text": "跨境配送，覆盖英语与欧洲主要市场。",
+            "link_label": "进入该地区"
+          }
+        },
+        { "type": "link", "settings": { "label": "Pokémon TCG" } },
+        { "type": "link", "settings": { "label": "One Piece Card Game" } },
+        { "type": "link", "settings": { "label": "Graded slabs" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
